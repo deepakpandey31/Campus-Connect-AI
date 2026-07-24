@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Connect AI — AITD Kanpur</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- ═══════════════ CANVAS BACKGROUND ═══════════════ -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ═══════════════ SPLASH SCREEN ═══════════════ -->
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <div class="splash-logo-ring">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="splash-bot-icon"><i class="fas fa-robot"></i></div>
+    </div>
+    <div class="splash-title">Campus Connect <span>AI</span></div>
+    <div class="splash-sub">Dr. Ambedkar Institute of Technology for Divyangjan</div>
+    <div class="splash-kanpur">Kanpur, Uttar Pradesh</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+    <div class="splash-msg" id="splash-msg">Initializing knowledge base...</div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="app" class="app hidden">
+
+  <!-- ── LEFT SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fas fa-robot"></i></div>
+      <div class="brand-text">
+        <div class="brand-name">Campus Connect <span>AI</span></div>
+        <div class="brand-college">AITD Kanpur</div>
+      </div>
+    </div>
+
+    <div class="sidebar-status">
+      <span class="status-dot"></span>
+      <span>Online · RAG Powered</span>
+    </div>
+
+    <div class="sidebar-section-title">Quick Categories</div>
+    <nav class="cat-nav" id="cat-nav">
+      <button class="cat-btn" onclick="quickAsk('cultural event')"><i class="fas fa-music"></i> Cultural Events</button>
+      <button class="cat-btn" onclick="quickAsk('sports')"><i class="fas fa-trophy"></i> Sports</button>
+      <button class="cat-btn" onclick="quickAsk('placement drive')"><i class="fas fa-briefcase"></i> Placements</button>
+      <button class="cat-btn" onclick="quickAsk('internship process')"><i class="fas fa-laptop-code"></i> Internship</button>
+      <button class="cat-btn" onclick="quickAsk('exam schedule')"><i class="fas fa-calendar-check"></i> Exams</button>
+      <button class="cat-btn" onclick="quickAsk('fee structure')"><i class="fas fa-rupee-sign"></i> Fee</button>
+      <button class="cat-btn" onclick="quickAsk('admission')"><i class="fas fa-graduation-cap"></i> Admission</button>
+      <button class="cat-btn" onclick="quickAsk('hostel')"><i class="fas fa-home"></i> Hostel</button>
+      <button class="cat-btn" onclick="quickAsk('scholarship')"><i class="fas fa-hand-holding-usd"></i> Scholarship</button>
+      <button class="cat-btn" onclick="quickAsk('library')"><i class="fas fa-book"></i> Library</button>
+      <button class="cat-btn" onclick="quickAsk('counselling')"><i class="fas fa-heart"></i> Counselling</button>
+      <button class="cat-btn" onclick="quickAsk('anti ragging')"><i class="fas fa-shield-alt"></i> Anti-Ragging</button>
+      <button class="cat-btn" onclick="quickAsk('technical fest')"><i class="fas fa-microchip"></i> Tech Fest</button>
+      <button class="cat-btn" onclick="quickAsk('alumni')"><i class="fas fa-users"></i> Alumni</button>
+      <button class="cat-btn" onclick="quickAsk('disability support')"><i class="fas fa-wheelchair"></i> Disability Support</button>
+      <button class="cat-btn" onclick="quickAsk('nss')"><i class="fas fa-hands-helping"></i> NSS / NCC</button>
+    </nav>
+
+    <div class="sidebar-section-title" style="margin-top:auto;padding-top:12px">Actions</div>
+    <div class="sidebar-actions">
+      <button class="action-btn" onclick="clearChat()"><i class="fas fa-trash-alt"></i> Clear Chat</button>
+      <button class="action-btn" onclick="exportChat()"><i class="fas fa-download"></i> Export Chat</button>
+      <button class="action-btn" onclick="toggleTheme()"><i class="fas fa-adjust" id="theme-icon"></i> <span id="theme-txt">Light Mode</span></button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sf-track"><i class="fas fa-brain"></i> Track: RAG · TechyBoots</div>
+      <div class="sf-team">Avani · Elma · Alok</div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CHAT AREA ── -->
+  <main class="chat-main">
+
+    <!-- Top Bar -->
+    <header class="chat-topbar">
+      <button class="mob-menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="topbar-bot-info">
+        <div class="topbar-avatar"><i class="fas fa-robot"></i><span class="pulse-ring"></span></div>
+        <div>
+          <div class="topbar-name">Campus Connect AI</div>
+          <div class="topbar-status"><i class="fas fa-circle"></i> Active · AITD Kanpur</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="token-counter-badge">
+          <i class="fas fa-database"></i> <span id="token-db-count">100+</span> Topics
+        </div>
+        <button class="topbar-btn" onclick="showHelp()" title="Help"><i class="fas fa-question-circle"></i></button>
+        <button class="topbar-btn" onclick="clearChat()" title="New Chat"><i class="fas fa-plus"></i></button>
+      </div>
+    </header>
+
+    <!-- Chat Messages -->
+    <div class="chat-body" id="chat-body">
+
+      <!-- Welcome Message -->
+      <div class="msg-row bot-row">
+        <div class="msg-avatar bot-av"><i class="fas fa-robot"></i></div>
+        <div class="msg-bubble bot-bubble welcome-bubble">
+          <div class="welcome-header">
+            <div class="welcome-badge"><i class="fas fa-sparkles"></i> AI-Powered Assistant</div>
+            <h2>Namaste! I'm Campus Connect AI 🎓</h2>
+            <p>Your official guide for <strong>Dr. Ambedkar Institute of Technology for Divyangjan, Kanpur</strong>. I can answer questions about academics, events, departments, facilities, and much more!</p>
+          </div>
+          <div class="welcome-chips">
+            <span class="w-chip" onclick="quickAsk('cultural event')">🎭 Cultural Events</span>
+            <span class="w-chip" onclick="quickAsk('placement drive')">💼 Placements</span>
+            <span class="w-chip" onclick="quickAsk('exam schedule')">📅 Exam Schedule</span>
+            <span class="w-chip" onclick="quickAsk('fee structure')">💰 Fee Structure</span>
+            <span class="w-chip" onclick="quickAsk('disability support')">♿ Disability Support</span>
+            <span class="w-chip" onclick="quickAsk('hostel')">🏠 Hostel</span>
+            <span class="w-chip" onclick="quickAsk('scholarship')">🎓 Scholarship</span>
+            <span class="w-chip" onclick="quickAsk('sports')">🏆 Sports</span>
+          </div>
+          <div class="welcome-tip">
+            <i class="fas fa-lightbulb"></i>
+            <span>Tip: Type naturally — I understand keywords like "fees", "cultural", "hostel", "exam" etc.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Typing Indicator (hidden by default) -->
+    <div class="typing-indicator hidden" id="typing">
+      <div class="msg-avatar bot-av sm"><i class="fas fa-robot"></i></div>
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="typing-label">Campus Connect AI is thinking...</span>
+    </div>
+
+    <!-- Suggested Quick Replies -->
+    <div class="quick-replies" id="quick-replies">
+      <div class="qr-label"><i class="fas fa-bolt"></i> Suggested</div>
+      <div class="qr-chips" id="qr-chips">
+        <button class="qr-chip" onclick="quickAsk('cultural event')">🎭 Cultural Events</button>
+        <button class="qr-chip" onclick="quickAsk('sports')">🏆 Sports Fest</button>
+        <button class="qr-chip" onclick="quickAsk('placement drive')">💼 Placement</button>
+        <button class="qr-chip" onclick="quickAsk('exam schedule')">📅 Exams</button>
+        <button class="qr-chip" onclick="quickAsk('scholarship')">🎓 Scholarship</button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-area">
+      <div class="input-wrapper">
+        <button class="input-attach" onclick="document.getElementById('file-input').click()" title="Attach file">
+          <i class="fas fa-paperclip"></i>
+        </button>
+        <input type="file" id="file-input" hidden onchange="handleFileAttach(event)" />
+        <textarea id="user-input" placeholder="Ask anything about AITD Kanpur..." rows="1"
+          onkeydown="handleEnter(event)" oninput="autoResize(this)"></textarea>
+        <button class="input-voice" id="voice-btn" onclick="toggleVoice()" title="Voice input">
+          <i class="fas fa-microphone"></i>
+        </button>
+        <button class="input-send" id="send-btn" onclick="sendMessage()" title="Send">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+      <div class="input-footer">
+        <span><i class="fas fa-lock"></i> Responses are verified & official</span>
+        <span>Press Enter to send · Shift+Enter for newline</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── RIGHT PANEL: Knowledge Map ── -->
+  <aside class="right-panel" id="right-panel">
+    <div class="rp-header">
+      <span><i class="fas fa-sitemap"></i> Knowledge Map</span>
+      <button onclick="toggleRightPanel()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="rp-content">
+      <div class="km-category">
+        <div class="km-cat-title"><i class="fas fa-graduation-cap"></i> Academics</div>
+        <div class="km-tags">
+          <span onclick="quickAsk('exam schedule')">Exam Schedule</span>
+          <span onclick="quickAsk('syllabus')">Syllabus</span>
+          <span onclick="quickAsk('attendance policy')">Attendance</span>
+          <span onclick="quickAsk('result')">Results</span>
+          <span onclick="quickAsk('grade card')">Grade Card</span>
+          <span onclick="quickAsk('backlog')">Backlog</span>
+          <span onclick="quickAsk('revaluation')">Re-evaluation</span>
+          <span onclick="quickAsk('project submission')">Project</span>
+          <span onclick="quickAsk('practical exam')">Practicals</span>
+          <span onclick="quickAsk('aktu')">AKTU</span>
+        </div>
+      </div>
+      <div class="km-category">
+        <div class="km-cat-title"><i class="fas fa-building"></i> Administration</div>
+        <div class="km-tags">
+          <span onclick="quickAsk('principal')">Director/Principal</span>
+          <span onclick="quickAsk('admission')">Admission</span>
+          <span onclick="quickAsk('fee structure')">Fee</span>
+          <span onclick="quickAsk('bonafide')">Bonafide Cert.</span>
+          <span onclick="quickAsk('migration certificate')">Migration</span>
+          <span onclick="quickAsk('character certificate')">Character Cert.</span>
+          <span onclick="quickAsk('id card')">ID Card</span>
+          <span onclick="quickAsk('grievance')">Grievance</span>
+        </div>
+      </div>
+      <div class="km-category">
+        <div class="km-cat-title"><i class="fas fa-star"></i> Events & Activities</div>
+        <div class="km-tags">
+          <span onclick="quickAsk('cultural event')">SHANKHANAD</span>
+          <span onclick="quickAsk('sports')">AAVEG Sports</span>
+          <span onclick="quickAsk('technical fest')">Tech Fest</span>
+          <span onclick="quickAsk('freshers')">Freshers Party</span>
+          <span onclick="quickAsk('farewell')">Farewell</span>
+          <span onclick="quickAsk('workshop')">Workshops</span>
+          <span onclick="quickAsk('seminar')">Seminars</span>
+          <span onclick="quickAsk('industrial visit')">Industrial Visit</span>
+        </div>
+      </div>
+      <div class="km-category">
+        <div class="km-cat-title"><i class="fas fa-heart"></i> Student Support</div>
+        <div class="km-tags">
+          <span onclick="quickAsk('counselling')">Counselling</span>
+          <span onclick="quickAsk('scholarship')">Scholarship</span>
+          <span onclick="quickAsk('disability support')">Disability Support</span>
+          <span onclick="quickAsk('anti ragging')">Anti-Ragging</span>
+          <span onclick="quickAsk('icc')">ICC</span>
+          <span onclick="quickAsk('equal opportunity')">Equal Opportunity</span>
+          <span onclick="quickAsk('nss')">NSS</span>
+          <span onclick="quickAsk('ncc')">NCC</span>
+        </div>
+      </div>
+      <div class="km-category">
+        <div class="km-cat-title"><i class="fas fa-home"></i> Campus Facilities</div>
+        <div class="km-tags">
+          <span onclick="quickAsk('hostel')">Hostel</span>
+          <span onclick="quickAsk('library')">Library</span>
+          <span onclick="quickAsk('canteen')">Canteen</span>
+          <span onclick="quickAsk('wifi')">Wi-Fi</span>
+          <span onclick="quickAsk('transport')">Transport</span>
+          <span onclick="quickAsk('medical')">Medical</span>
+          <span onclick="quickAsk('lab')">Labs</span>
+          <span onclick="quickAsk('sports facility')">Sports Ground</span>
+        </div>
+      </div>
+      <div class="km-category">
+        <div class="km-cat-title"><i class="fas fa-briefcase"></i> Career</div>
+        <div class="km-tags">
+          <span onclick="quickAsk('placement drive')">Placement</span>
+          <span onclick="quickAsk('internship process')">Internship</span>
+          <span onclick="quickAsk('gate preparation')">GATE Prep</span>
+          <span onclick="quickAsk('higher education')">Higher Studies</span>
+          <span onclick="quickAsk('startup')">Startup Cell</span>
+          <span onclick="quickAsk('industrial experts')">Industry Experts</span>
+          <span onclick="quickAsk('alumni mentorship')">Alumni Mentor</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div><!-- /app -->
+
+<!-- Knowledge Panel Toggle Btn -->
+<button class="rp-toggle-btn" id="rp-toggle" onclick="toggleRightPanel()" title="Knowledge Map">
+  <i class="fas fa-sitemap"></i>
+</button>
+
+<script src="script.js"></script>
+</body>
+</html>
